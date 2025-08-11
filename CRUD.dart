@@ -1,17 +1,84 @@
+// Gestión de Biblioteca en Dart - Aplicación CRUD desde Consola
 import 'dart:io';
+
+// Funciones
+
+// Create
+void createBook(
+  Map<String, Map<String, dynamic>> library,
+  String title,
+  String author,
+  int year,
+) {
+  Map<String, dynamic> bookDetails = {
+    "autor": author,
+    "anio": year,
+  };
+  library[title] = bookDetails;
+}
+
+// Read
+void readBooks(Map<String, Map<String, dynamic>> library) {
+  print("--- Lista de Libros ---");
+  if (library.isEmpty) {
+    print("No hay libros registrados en la biblioteca.");
+  } else {
+    library.forEach((title, details) {
+      String author = details["autor"];
+      int year = details["anio"];
+      print("Titulo: $title, Autor: $author, Año: $year");
+    });
+  }
+  print("-------------------------\n");
+}
+
+// Update
+void updateBook(Map<String, Map<String, dynamic>> biblioteca) {
+  stdout.write("Ingrese el título del libro que desea actualizar: ");
+  String? titleToUpdate = stdin.readLineSync();
+
+  if (titleToUpdate != null && biblioteca.containsKey(titleToUpdate)) {
+    stdout.write("Ingrese el nuevo año de publicación: ");
+    String? newYearInput = stdin.readLineSync();
+    int? newYear = int.tryParse(newYearInput ?? '0');
+
+    if (newYear != null) {
+      biblioteca[titleToUpdate]?["anio"] = newYear;
+      print("El libro '$titleToUpdate' ha sido actualizado exitosamente.\n");
+    } else {
+      print("Error: El año ingresado no es válido.\n");
+    }
+  } else {
+    print("Error: El libro '$titleToUpdate' no se encontró en la biblioteca.\n");
+  }
+}
+
+// Delete
+void deleteBook(Map<String, Map<String, dynamic>> biblioteca) {
+  stdout.write("Ingrese el título del libro que desea eliminar: ");
+  String? titleToDelete = stdin.readLineSync();
+
+  if (titleToDelete != null && biblioteca.containsKey(titleToDelete)) {
+    biblioteca.remove(titleToDelete);
+    print("El libro '$titleToDelete' ha sido eliminado exitosamente.\n");
+  } else {
+    print("Error: El libro '$titleToDelete' no se encontró en la biblioteca.\n");
+  }
+}
+
+//main
 
 void main() {
   int op;
-  Map<String, String> contactList = {};
+  Map<String, Map<String, dynamic>> biblioteca = {};
 
   do {
-    print("--- Menú de Contactos ---");
-    print("1. Añadir un contacto");
-    print("2. Ver todos los contactos");
-    print("3. Editar un contacto");
-    print("4. Eliminar un contacto");
-    print("5. Salir del programa");
-    print("-------------------------");
+    print("Biblioteca Jenn");
+    print("1. Agregar Libro");
+    print("2. Listar Libros");
+    print("3. Actualizar Libro");
+    print("4. Eliminar Libro");
+    print("5. Salir del Programa");
     stdout.write("Seleccione una opción: ");
 
     String? input = stdin.readLineSync();
@@ -19,86 +86,36 @@ void main() {
 
     switch (op) {
       case 1:
-        stdout.write("Ingrese el nombre del contacto: ");
-        String? contactName = stdin.readLineSync();
-        stdout.write("Ingrese el número del contacto: ");
-        String? contactNumber = stdin.readLineSync();
+        stdout.write("Ingrese el titulo del libro: ");
+        String? bookName = stdin.readLineSync();
+        stdout.write("Ingrese el autor del libro: ");
+        String? authorName = stdin.readLineSync();
+        stdout.write("Ingrese el año del libro: ");
+        String? bookYear = stdin.readLineSync();
+        int? bookYearInt = int.tryParse(bookYear ?? '0');
 
-        if (contactName != null && contactNumber != null && contactName.isNotEmpty && contactNumber.isNotEmpty) {
-          addContact(contactList, contactName, contactNumber);
-          print("Contacto '$contactName' agregado.\n");
+        if (bookName != null && authorName != null && bookYearInt != null && bookName.isNotEmpty && authorName.isNotEmpty) {
+          createBook(biblioteca, bookName, authorName, bookYearInt);
+          print("Libro '$bookName' creado exitosamente!\n");
         } else {
-          print("Error: El nombre o el número no pueden estar vacíos.\n");
+          print("Los datos no pueden estar vacíos o no son válidos.\n");
         }
         break;
-
       case 2:
-        print("--- Lista de Contactos ---");
-        if (contactList.isEmpty) {
-          print("No hay contactos en la lista.");
-        } else {
-          contactList.forEach((key, value) {
-            print("Nombre: $key, Teléfono: $value");
-          });
-        }
-        print("-------------------------\n");
+        readBooks(biblioteca);
         break;
-
       case 3:
-        stdout.write("Ingrese el nombre del contacto a editar: ");
-        String? nameToEdit = stdin.readLineSync();
-
-        
-        if (nameToEdit != null && contactList.containsKey(nameToEdit)) {
-          stdout.write("Ingrese el nuevo número de teléfono para $nameToEdit: ");
-          String? newNumber = stdin.readLineSync();
-
-          if (newNumber != null && newNumber.isNotEmpty) {
-            
-            editContact(contactList, nameToEdit, newNumber);
-            print("Contacto '$nameToEdit' actualizado correctamente.\n");
-          } else {
-            print("Error: El número de teléfono no puede estar vacío.\n");
-          }
-        } else {
-          print("Error: El contacto '$nameToEdit' no existe.\n");
-        }
+        updateBook(biblioteca);
         break;
-
       case 4:
-        stdout.write("Ingrese el nombre del contacto a eliminar: ");
-        String? nameToRemove = stdin.readLineSync();
-
-        
-        if (nameToRemove != null && contactList.containsKey(nameToRemove)) {
-          
-          deleteContact(contactList, nameToRemove);
-          print("Contacto '$nameToRemove' eliminado correctamente.\n");
-        } else {
-          print("Error: El contacto '$nameToRemove' no existe.\n");
-        }
+        deleteBook(biblioteca);
         break;
-
       case 5:
         print("Saliendo del programa...");
         break;
-
       default:
-        print("Opción inválida. Intente de nuevo.\n");
+        print("Opción Inválida, Intente nuevamente\n");
         break;
     }
   } while (op != 5);
-}
-
-// Funciones para el CRUD
-void addContact(Map<String, String> contacts, String name, String cellPhone) {
-  contacts[name] = cellPhone;
-}
-
-void editContact(Map<String, String> contacts, String name, String newNumber) {
-  contacts[name] = newNumber;
-}
-
-void deleteContact(Map<String, String> contacts, String name) {
-  contacts.remove(name);
 }
